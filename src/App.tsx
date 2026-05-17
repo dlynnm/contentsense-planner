@@ -293,18 +293,6 @@ export default function App() {
             </div>
           </div>
 
-          {/* Platform Information */}
-          <div>
-            <h3 className="text-sm font-bold mb-3 text-slate-800 dark:text-zinc-200">Platforms</h3>
-            <div className="grid grid-cols-2 gap-2">
-              {Object.values(Platform).slice(0, 4).map(p => (
-                <div key={p} className="flex items-center gap-2 p-2 bg-slate-50 border border-slate-200 rounded text-[10px] font-bold dark:bg-zinc-800/50 dark:border-zinc-800">
-                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: getPlatformColor(p) }}></span> {p}
-                </div>
-              ))}
-            </div>
-          </div>
-
           {/* Workflow Colors */}
           <div>
             <div className="flex justify-between items-center mb-3">
@@ -330,6 +318,56 @@ export default function App() {
               ))}
             </div>
           </div>
+
+          {/* Task Manager */}
+          {tasks.length > 0 && (
+            <div>
+              <div className="flex justify-between items-center mb-3">
+                <h3 className="text-sm font-bold text-slate-800 dark:text-zinc-200">All Tasks ({tasks.length})</h3>
+                <button
+                  onClick={() => {
+                    if (window.confirm('Delete ALL tasks? This cannot be undone.')) {
+                      setTasks([]);
+                    }
+                  }}
+                  className="flex items-center gap-1 text-[10px] font-bold text-red-500 hover:text-red-600 transition-colors"
+                >
+                  <Trash2 size={10} />
+                  CLEAR ALL
+                </button>
+              </div>
+              <div className="space-y-1.5 max-h-48 overflow-y-auto thin-scrollbar">
+                {tasks.map(task => (
+                  <div
+                    key={task.id}
+                    className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-100 group dark:bg-zinc-800/50 dark:border-zinc-800"
+                  >
+                    <div
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: task.color }}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[11px] font-bold truncate">{task.title}</p>
+                      <p className="text-[9px] text-slate-400 font-medium dark:text-zinc-500">
+                        {task.date} · {task.platform}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        if (window.confirm(`Delete "${task.title}"?`)) {
+                          deleteTask(task.id);
+                        }
+                      }}
+                      className="p-1 rounded text-slate-300 hover:text-red-500 hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100 dark:hover:bg-red-900/20 dark:text-zinc-600"
+                      title="Delete task"
+                    >
+                      <X size={12} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Actions Footer */}
@@ -382,7 +420,7 @@ export default function App() {
               </button>
             </div>
             <h2 className="text-lg md:text-xl font-bold truncate">
-              {view === 'monthly' ? format(currentDate, 'MMMM yyyy') : `Week of ${format(startOfWeek(currentDate), 'MMM d, yyyy')}`}
+              {view === 'monthly' ? format(currentDate, 'MMMM yyyy') : `Week of ${format(startOfWeek(currentDate, { weekStartsOn: 1 }), 'MMM d, yyyy')}`}
             </h2>
           </div>
 
@@ -494,13 +532,12 @@ export default function App() {
 const MonthlySleekView = ({ currentDate, tasks, onTaskClick, settings }: any) => {
   const monthStart = startOfMonth(currentDate);
   const monthEnd = endOfMonth(monthStart);
-  const startDate = startOfWeek(monthStart);
-  const endDate = endOfWeek(monthEnd);
+  const startDate = startOfWeek(monthStart, { weekStartsOn: 1 });
+  const endDate = endOfWeek(monthEnd, { weekStartsOn: 1 });
 
   const calendarDays = useMemo(() => {
-    eachDayOfInterval({ start: startDate, end: endDate });
     return eachDayOfInterval({ start: startDate, end: endDate });
-  }, [startDate, endDate]);
+  }, [startDate.getTime(), endDate.getTime()]);
 
   const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -518,7 +555,7 @@ const MonthlySleekView = ({ currentDate, tasks, onTaskClick, settings }: any) =>
           </div>
         ))}
       </div>
-      <div className="flex-1 grid grid-cols-7 grid-rows-5 gap-px">
+      <div className="flex-1 grid grid-cols-7 auto-rows-fr gap-px">
         {calendarDays.map((day) => {
           const dayTasks = tasks.filter((t: Task) => isSameDay(parseISO(t.date), day));
           const isCurrentMonth = isSameMonth(day, monthStart);
@@ -578,8 +615,8 @@ const MonthlySleekView = ({ currentDate, tasks, onTaskClick, settings }: any) =>
 };
 
 const WeeklySleekView = ({ currentDate, tasks, onTaskClick, settings }: any) => {
-  const weekStart = startOfWeek(currentDate);
-  const weekDays = eachDayOfInterval({ start: weekStart, end: endOfWeek(weekStart) });
+  const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
+  const weekDays = eachDayOfInterval({ start: weekStart, end: endOfWeek(weekStart, { weekStartsOn: 1 }) });
   const hours = Array.from({ length: 24 }, (_, i) => i);
 
   return (
