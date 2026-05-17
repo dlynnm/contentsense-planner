@@ -1,0 +1,8 @@
+{
+  "name": "ContentSense Planner",
+  "description": "A professional content scheduling dashboard for creators. Manage platforms like YouTube, Instagram, and TikTok with a 12-month calendar, custom categories, and local data persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
